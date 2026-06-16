@@ -4,6 +4,10 @@
       "source": "/(.*)",
       "headers": [
         {
+          "key": "X-Frame-Options",
+          "value": "ALLOWALL"
+        },
+        {
           "key": "Content-Security-Policy",
           "value": "frame-ancestors 'self' https://jorgelorenzo.coach https://*.jorgelorenzo.coach https://jorge-lorenzo-coach.vercel.app https://*.vercel.app"
         }
