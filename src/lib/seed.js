@@ -1,14 +1,15 @@
 import { supabase } from './supabase'
 import BBALL from '../content'
 
+const CONCEPTS_TABLE = 'ec_concepts'
+
 export async function seedConcepts() {
   const concepts = []
 
-  // Agregar términos de vocabulario
   BBALL.categories.forEach((cat) => {
     cat.terms.forEach((term) => {
       concepts.push({
-        user_id: null, // base concepts
+        user_id: null,
         type: 'term',
         category: cat.es,
         en: term.en,
@@ -20,7 +21,6 @@ export async function seedConcepts() {
     })
   })
 
-  // Agregar frases
   BBALL.phraseGroups.forEach((group) => {
     group.items.forEach((item) => {
       concepts.push({
@@ -36,7 +36,6 @@ export async function seedConcepts() {
     })
   })
 
-  // Agregar drills
   BBALL.drills.forEach((drill) => {
     concepts.push({
       user_id: null,
@@ -50,16 +49,16 @@ export async function seedConcepts() {
     })
   })
 
-  // Insertar en Supabase
+  // Base content already exists in production. This seed is only a fallback
+  // for fresh environments; ignore duplicates if the schema has a matching key.
   const { error } = await supabase
-    .from('concepts')
-    .insert(concepts, { onConflict: 'ignore' })
+    .from(CONCEPTS_TABLE)
+    .upsert(concepts, { onConflict: 'en' })
 
   if (error) {
-    console.error('Error seeding concepts:', error)
-    throw error
+    console.warn('Seed skipped:', error.message)
+    return 0
   }
 
-  console.log(`✓ Seeded ${concepts.length} concepts`)
   return concepts.length
 }
